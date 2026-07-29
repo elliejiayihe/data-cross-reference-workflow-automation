@@ -1,6 +1,7 @@
 # data-cross-reference-workflow-automation
 
 Cross-references a material by brand, series number, and material type, then returns pricing, lead time, and a drafted email — in one click.
+https://elliejiayihe.github.io/data-cross-reference-workflow-automation/
 
 ## What it does
 
