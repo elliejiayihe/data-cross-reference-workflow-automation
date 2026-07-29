@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuoteStub — Material Cross-Reference &amp; Quote Assistant</title>
+<meta name="description" content="A single-click tool that cross-references a material by brand, series, and material type, then returns pricing, lead time, and a ready-to-send email. Portfolio demo with synthetic data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEEFE9;
+    --card:#FFFFFF;
+    --ink:#14181C;
+    --muted:#5B645F;
+    --line:#D3D6CD;
+    --teal:#2F5D50;
+    --teal-dark:#1F4038;
+    --teal-tint:#E3ECE8;
+    --amber:#C97A2B;
+    --amber-tint:#FBEEE0;
+    --danger:#A5432B;
+    --danger-tint:#F7EAE5;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',Arial,sans-serif;
+    padding:40px 18px 80px;
+    line-height:1.5;
+  }
+  .wrap{max-width:840px;margin:0 auto;}
+
+  /* ---------- header ---------- */
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--teal);
+    background:var(--teal-tint);
+    display:inline-block;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:14px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,4vw,38px);
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+  }
+  .lede{
+    color:var(--muted);
+    font-size:15px;
+    max-width:600px;
+    margin:0 0 6px;
+  }
+  .provenance{
+    font-size:12.5px;
+    color:var(--muted);
+    border-left:2px solid var(--line);
+    padding-left:10px;
+    margin:18px 0 32px;
+    max-width:600px;
+  }
+  .provenance b{color:var(--ink);}
+
+  /* ---------- ticket card ---------- */
+  .ticket{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(20,24,28,.04), 0 8px 24px rgba(20,24,28,.05);
+  }
+  .ticket-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:20px 26px 0;
+  }
+  .ticket-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .ticket-index{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .ticket-body{padding:18px 26px 26px;}
+
+  /* seam / tear-line between the two tickets */
+  .seam{
+    position:relative;
+    height:0;
+    border-top:2px dashed var(--line);
+    margin:0 26px;
+  }
+  .seam::before,.seam::after{
+    content:"";
+    position:absolute;
+    top:-9px;
+    width:18px;height:18px;
+    background:var(--paper);
+    border-radius:50%;
+    border:1px solid var(--line);
+  }
+  .seam::before{left:-35px;}
+  .seam::after{right:-35px;}
+
+  /* ---------- form ---------- */
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .field-row.three{grid-template-columns:1fr 1fr 1fr;}
+  label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-bottom:6px;
+  }
+  select,input{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:7px;
+    font-size:14px;
+    font-family:'Inter',Arial,sans-serif;
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+  }
+  select:focus,input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-tint);}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px;}
+
+  .actions{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap;}
+  .btn{
+    font-family:'Inter',Arial,sans-serif;
+    border:none;border-radius:7px;
+    padding:12px 22px;
+    font-size:14px;font-weight:600;
+    cursor:pointer;
+  }
+  .btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:var(--teal-dark);}
+  .btn-ghost{background:none;color:var(--teal);text-decoration:underline;padding:12px 4px;}
+  .btn-copy{background:var(--ink);color:#fff;}
+  .btn-copy:hover{background:#000;}
+
+  /* ---------- results ---------- */
+  #results{display:none;margin-top:22px;}
+  .status-banner{
+    border-radius:8px;
+    padding:14px 16px;
+    font-size:13.5px;
+    margin-bottom:18px;
+  }
+  .status-banner.ok{background:var(--teal-tint);border:1px solid #B9CFC6;}
+  .status-banner.warn{background:var(--amber-tint);border:1px solid #E3C093;}
+  .status-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;margin-bottom:4px;}
+  .status-banner.ok .status-title{color:var(--teal-dark);}
+  .status-banner.warn .status-title{color:#8a5417;}
+
+  .block-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em;
+    margin:20px 0 8px;
+  }
+  table.pricelist{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.pricelist th{
+    text-align:left;font-weight:600;color:var(--muted);
+    font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+    padding:7px 10px;border-bottom:1.5px solid var(--line);
+  }
+  table.pricelist td{padding:9px 10px;border-bottom:1px solid #EEF0EC;}
+  table.pricelist td.price{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  .lt-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .lt-card{
+    flex:1;min-width:160px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 14px;
+  }
+  .lt-card .lt-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  .lt-card .lt-value{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;margin-top:3px;color:var(--ink);}
+  .lt-note{font-size:12.5px;color:var(--muted);margin-top:10px;}
+
+  .email-box{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+    font-size:13.5px;
+    line-height:1.7;
+    white-space:pre-wrap;
+    color:var(--ink);
+  }
+  .email-box .fill{color:var(--amber);font-weight:600;}
+  .copy-row{display:flex;align-items:center;gap:12px;margin-top:10px;}
+  .copy-msg{font-size:12.5px;font-weight:600;color:var(--teal-dark);}
+
+  .footnote{
+    margin-top:34px;font-size:12px;color:var(--muted);
+    text-align:center;
+  }
+  .footnote a{color:var(--teal);}
+
+  @media (max-width:600px){
+    .field-row,.field-row.three{grid-template-columns:1fr;}
+    .seam::before{left:-9px;}
+    .seam::after{right:-9px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="eyebrow">Portfolio demo · synthetic data</span>
+  <h1>QuoteStub</h1>
+  <p class="lede">Cross-references a material by brand, series, and material type — then returns the price list, lead time, and a ready-to-send email, in one click.</p>
+  <div class="provenance">
+    Rebuilt from an internal quoting tool I made for a materials-quoting team. <b>All data on this page is made up</b> — no real brands, pricing, or business logic from the original.
+  </div>
+
+  <!-- INPUT TICKET -->
+  <div class="ticket">
+    <div class="ticket-head">
+      <div class="ticket-title">Quote Request</div>
+      <div class="ticket-index">No. 0001</div>
+    </div>
+    <div class="ticket-body">
+
+      <div class="field-row three">
+        <div>
+          <label for="brand">Brand</label>
+          <select id="brand" onchange="onBrandChange()">
+            <option value="">Select brand…</option>
+          </select>
+        </div>
+        <div>
+          <label for="series">Series Number</label>
+          <select id="series" onchange="onSeriesChange()">
+            <option value="">Select brand first…</option>
+          </select>
+        </div>
+        <div>
+          <label for="finish">Finish</label>
+          <select id="finish">
+            <option value="">Select series first…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label for="matType">Material Type <span style="font-weight:400;text-transform:none;">(what the customer is asking for)</span></label>
+          <select id="matType">
+            <option value="">Select material type…</option>
+            <option>Standard HPL</option>
+            <option>Compact Grade Laminate (CGL)</option>
+            <option>Fire-Rated CGL</option>
+            <option>Designer Metallic Laminate</option>
+          </select>
+          <div class="hint">Checked against what's on file for this series — flags a mismatch if they don't line up.</div>
+        </div>
+        <div>
+          <label for="custName">Customer / Contact Name <span style="font-weight:400;text-transform:none;">(optional)</span></label>
+          <input id="custName" type="text" placeholder="e.g. Dana Whitfield">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="generateQuote()">Generate Quote Package</button>
+        <button class="btn btn-ghost" onclick="fillExample()">Try an example</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results">
+
+    <div class="seam"></div>
+
+    <!-- OUTPUT TICKET -->
+    <div class="ticket" style="border-top:none;border-top-left-radius:0;border-top-right-radius:0;">
+      <div class="ticket-head">
+        <div class="ticket-title">Quote Package</div>
+        <div class="ticket-index" id="resultIndex">No. 0001</div>
+      </div>
+      <div class="ticket-body">
+
+        <div id="statusBanner"></div>
+
+        <div class="block-label">Price List</div>
+        <table class="pricelist" id="priceTable"></table>
+
+        <div class="block-label">Lead Time</div>
+        <div class="lt-row" id="leadTimeRow"></div>
+        <div class="lt-note" id="leadTimeNote"></div>
+
+        <div class="block-label">Email Template</div>
+        <div class="email-box" id="emailBox"></div>
+        <div class="copy-row">
+          <button class="btn btn-copy" onclick="copyEmail()">Copy Email</button>
+          <span class="copy-msg" id="copyMsg"></span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <p class="footnote">Full write-up, architecture notes, and source in the <a href="https://github.com/" target="_blank" rel="noopener">GitHub repo</a>.</p>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  SYNTHETIC DATA — every brand, series, price, and lead time
+//  below is fictional and invented for this portfolio demo.
+// ══════════════════════════════════════════════════════════════
+const DATA = [
+  { brand:'Solara Surfaces', series:'SL-4400', materialType:'Standard HPL',
+    finishes:['Matte','Suede','Gloss'],
+    price:{ '4x8':96, '4x10':122, '5x12':178 },
+    leadStandard:'10–14 business days', leadRush:'5 business days (+18% rush fee)',
+    minOrder:4, note:'Most-requested series in this line — typically in stock.' },
+  { brand:'Solara Surfaces', series:'SL-7100', materialType:'Fire-Rated CGL',
+    finishes:['Matte'],
+    price:{ '4x8':214, '4x10':268, '5x12':392 },
+    leadStandard:'3–4 weeks', leadRush:'Not available on this series',
+    minOrder:2, note:'Fire-rated core — confirm code compliance requirements with the customer before quoting.' },
+  { brand:'Northridge Panels', series:'NP-220', materialType:'Compact Grade Laminate (CGL)',
+    finishes:['Woodgrain','Solid'],
+    price:{ '4x8':188, '4x10':236, '5x12':342 },
+    leadStandard:'2–3 weeks', leadRush:'10 business days (+25% rush fee)',
+    minOrder:1, note:'Common exterior-cladding pick — double check moisture rating with the spec sheet.' },
+  { brand:'Northridge Panels', series:'NP-905', materialType:'Designer Metallic Laminate',
+    finishes:['Brushed','Polished'],
+    price:{ '4x8':264, '4x10':330, '5x12':478 },
+    leadStandard:'4–6 weeks', leadRush:'Not available on this series',
+    minOrder:6, note:'Special-order only — confirm the color lot before placing the order.' },
+  { brand:'Vantage Laminates', series:'VL-1150', materialType:'Standard HPL',
+    finishes:['Matte','Gloss','Textured'],
+    price:{ '4x8':104, '4x10':131, '5x12':189 },
+    leadStandard:'7–10 business days', leadRush:'3 business days (+15% rush fee)',
+    minOrder:4, note:'Fastest-turn series in the catalog — good default recommendation.' },
+  { brand:'Vantage Laminates', series:'VL-3300', materialType:'Fire-Rated CGL',
+    finishes:['Matte'],
+    price:{ '4x8':228, '4x10':284, '5x12':408 },
+    leadStandard:'4 weeks', leadRush:'Not available on this series',
+    minOrder:2, note:'Confirm current fire-test certification with the customer\u2019s AHJ before quoting.' },
+  { brand:'Meridian Composites', series:'MC-500', materialType:'Compact Grade Laminate (CGL)',
+    finishes:['Solid','Woodgrain','Stone'],
+    price:{ '4x8':196, '4x10':246, '5x12':356 },
+    leadStandard:'3 weeks', leadRush:'12 business days (+20% rush fee)',
+    minOrder:1, note:'Widely stocked — safe default when the customer has no strong preference.' },
+  { brand:'Meridian Composites', series:'MC-810', materialType:'Designer Metallic Laminate',
+    finishes:['Brushed'],
+    price:{ '4x8':272, '4x10':340, '5x12':492 },
+    leadStandard:'5–6 weeks', leadRush:'Not available on this series',
+    minOrder:6, note:'Premium finish — confirm budget with the customer before quoting.' },
+];
+
+const SQFT = { '4x8':32, '4x10':40, '5x12':60 };
+
+// ---------- populate dropdowns ----------
+function uniq(arr){ return arr.filter(function(v,i,a){ return a.indexOf(v)===i; }); }
+
+function populateBrands(){
+  const sel = document.getElementById('brand');
+  uniq(DATA.map(function(r){return r.brand;})).forEach(function(b){
+    const o = document.createElement('option');
+    o.value = b; o.textContent = b;
+    sel.appendChild(o);
+  });
+}
+
+function onBrandChange(){
+  const brand = document.getElementById('brand').value;
+  const seriesSel = document.getElementById('series');
+  seriesSel.innerHTML = '';
+  const finishSel = document.getElementById('finish');
+  finishSel.innerHTML = '<option value="">Select series first…</option>';
+
+  if (!brand){
+    seriesSel.innerHTML = '<option value="">Select brand first…</option>';
+    return;
+  }
+  const opts = DATA.filter(function(r){return r.brand===brand;});
+  seriesSel.innerHTML = '<option value="">Select series…</option>';
+  opts.forEach(function(r){
+    const o = document.createElement('option');
+    o.value = r.series; o.textContent = r.series + ' — ' + r.materialType;
+    seriesSel.appendChild(o);
+  });
+}
+
+function onSeriesChange(){
+  const series = document.getElementById('series').value;
+  const finishSel = document.getElementById('finish');
+  finishSel.innerHTML = '';
+  if (!series){
+    finishSel.innerHTML = '<option value="">Select series first…</option>';
+    return;
+  }
+  const rec = DATA.find(function(r){return r.series===series;});
+  finishSel.innerHTML = '<option value="">Any / to be confirmed</option>';
+  rec.finishes.forEach(function(f){
+    const o = document.createElement('option');
+    o.value = f; o.textContent = f;
+    finishSel.appendChild(o);
+  });
+}
+
+function fillExample(){
+  document.getElementById('brand').value = 'Vantage Laminates';
+  onBrandChange();
+  document.getElementById('series').value = 'VL-1150';
+  onSeriesChange();
+  document.getElementById('finish').value = 'Textured';
+  document.getElementById('matType').value = 'Standard HPL';
+  document.getElementById('custName').value = 'Dana Whitfield';
+}
+
+// ---------- core lookup + generation ----------
+let _current = null;
+
+function generateQuote(){
+  const brand = document.getElementById('brand').value;
+  const series = document.getElementById('series').value;
+  const finish = document.getElementById('finish').value;
+  const matType = document.getElementById('matType').value;
+  const custName = document.getElementById('custName').value.trim();
+
+  const results = document.getElementById('results');
+
+  if (!brand || !series || !matType){
+    results.style.display = 'block';
+    document.getElementById('statusBanner').innerHTML =
+      '<div class="status-banner warn"><div class="status-title">Missing information</div>Select a brand, series, and material type to generate a quote package.</div>';
+    document.getElementById('priceTable').innerHTML = '';
+    document.getElementById('leadTimeRow').innerHTML = '';
+    document.getElementById('leadTimeNote').textContent = '';
+    document.getElementById('emailBox').innerHTML = '';
+    return;
+  }
+
+  const rec = DATA.find(function(r){ return r.brand===brand && r.series===series; });
+  _current = { rec:rec, finish:finish, custName:custName, matType:matType };
+
+  results.style.display = 'block';
+
+  // status banner: flag material-type mismatch, same way the original tool
+  // flags when a requested spec doesn't match what's on file
+  const banner = document.getElementById('statusBanner');
+  if (matType === rec.materialType){
+    banner.innerHTML =
+      '<div class="status-banner ok"><div class="status-title">On file — ready to quote</div>'
+      + '<b>' + rec.brand + ' ' + rec.series + '</b> is on file as <b>' + rec.materialType + '</b>'
+      + (finish ? ', finish <b>' + finish + '</b>.' : '. No finish specified — confirm with the customer.') + '</div>';
+  } else {
+    banner.innerHTML =
+      '<div class="status-banner warn"><div class="status-title">Material type mismatch</div>'
+      + 'The customer asked for <b>' + matType + '</b>, but ' + rec.brand + ' ' + rec.series
+      + ' is on file as <b>' + rec.materialType + '</b>. Double-check the series number before quoting — '
+      + 'the price list below reflects what\'s actually on file.</div>';
+  }
+
+  // price table
+  const sizes = Object.keys(rec.price);
+  let rows = '<tr><th>Sheet Size</th><th>Sq. Ft.</th><th>Price / Sheet</th><th>Price / Sq. Ft.</th></tr>';
+  sizes.forEach(function(sz){
+    const price = rec.price[sz];
+    const sqft = SQFT[sz];
+    rows += '<tr><td>' + sz + '</td><td>' + sqft + '</td>'
+      + '<td class="price">$' + price.toFixed(2) + '</td>'
+      + '<td class="price">$' + (price/sqft).toFixed(2) + '</td></tr>';
+  });
+  document.getElementById('priceTable').innerHTML = rows;
+
+  // lead time
+  document.getElementById('leadTimeRow').innerHTML =
+    '<div class="lt-card"><div class="lt-label">Standard</div><div class="lt-value">' + rec.leadStandard + '</div></div>'
+    + '<div class="lt-card"><div class="lt-label">Rush</div><div class="lt-value">' + rec.leadRush + '</div></div>'
+    + '<div class="lt-card"><div class="lt-label">Min. Order</div><div class="lt-value">' + rec.minOrder + ' sheet' + (rec.minOrder>1?'s':'') + '</div></div>';
+  document.getElementById('leadTimeNote').textContent = rec.note;
+
+  buildEmail();
+}
+
+function buildEmail(){
+  const c = _current;
+  const rec = c.rec;
+  const greetName = c.custName || '[Customer Name]';
+  const finishLine = c.finish ? c.finish : '[finish to be confirmed]';
+  const sizes = Object.keys(rec.price);
+  const priceLines = sizes.map(function(sz){
+    return '  \u2022 ' + sz + ': $' + rec.price[sz].toFixed(2) + ' / sheet ($' + (rec.price[sz]/SQFT[sz]).toFixed(2) + '/sq ft)';
+  }).join('\n');
+
+  const mismatchNote = (c.matType !== rec.materialType)
+    ? '\nNote: you asked about ' + c.matType + ' — this series is on file as ' + rec.materialType + '. Let me know if you meant a different series.\n'
+    : '';
+
+  const body =
+    'Hi ' + greetName + ',\n\n'
+    + 'Thanks for your interest in ' + rec.brand + ' ' + rec.series + ' (' + rec.materialType + ', ' + finishLine + ' finish).\n'
+    + mismatchNote
+    + '\nPricing:\n' + priceLines + '\n'
+    + '\nLead time: ' + rec.leadStandard + ' standard, ' + rec.leadRush.toLowerCase() + '.\n'
+    + 'Minimum order: ' + rec.minOrder + ' sheet' + (rec.minOrder>1?'s':'') + '.\n'
+    + (rec.note ? '\n' + rec.note + '\n' : '')
+    + '\nLet me know if you\'d like me to put together a formal quote.\n\nBest,\n[Your Name]';
+
+  document.getElementById('emailBox').textContent = body;
+}
+
+function copyEmail(){
+  const text = document.getElementById('emailBox').textContent;
+  const m = document.getElementById('copyMsg');
+  function ok(){
+    m.textContent = '\u2713 Copied — paste into your email client.';
+    setTimeout(function(){ m.textContent=''; }, 3000);
+  }
+  function fallback(){
+    // works even on file:// where the async Clipboard API can be unavailable
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); ok(); }
+    catch (e) { m.textContent = 'Copy failed — select the text above and copy manually.'; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+populateBrands();
+</script>
+</body>
+</html>
